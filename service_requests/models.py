@@ -67,3 +67,53 @@ class ServiceRequest(models.Model):
             f"{self.customer.email} - "
             f"{self.category.name}"
         )
+
+class Quotation(models.Model):
+
+    class Status(models.TextChoices):
+        SUBMITTED = "SUBMITTED", "Awaiting Customer"
+        ACCEPTED = "ACCEPTED", "Accepted"
+        REJECTED = "REJECTED", "Rejected"
+        SUPERSEDED = "SUPERSEDED", "Superseded"
+
+    service_request = models.ForeignKey(
+        ServiceRequest,
+        on_delete=models.CASCADE,
+        related_name="quotations"
+    )
+
+    provider = models.ForeignKey(
+        "providers.ProviderProfile",
+        on_delete=models.PROTECT,
+        related_name="quotations"
+    )
+
+    amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    description = models.TextField()
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.SUBMITTED
+    )
+
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    responded_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    class Meta:
+        ordering = ["-submitted_at"]
+
+    def __str__(self):
+        return (
+            f"Quotation #{self.id} - "
+            f"Request #{self.service_request_id} - "
+            f"KSh {self.amount}"
+        )
