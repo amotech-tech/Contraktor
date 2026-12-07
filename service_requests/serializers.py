@@ -1,6 +1,40 @@
 
 from rest_framework import serializers
-from .models import ServiceRequest
+
+from .models import ServiceRequest, Quotation
+
+
+class QuotationSerializer(serializers.ModelSerializer):
+
+    provider_name = serializers.CharField(
+        source="provider.business_name",
+        read_only=True
+    )
+
+    class Meta:
+        model = Quotation
+
+        fields = [
+            "id",
+            "service_request",
+            "provider",
+            "provider_name",
+            "amount",
+            "description",
+            "status",
+            "submitted_at",
+            "responded_at",
+        ]
+
+        read_only_fields = [
+            "id",
+            "service_request",
+            "provider",
+            "provider_name",
+            "status",
+            "submitted_at",
+            "responded_at",
+        ]
 
 
 class ServiceRequestSerializer(serializers.ModelSerializer):
@@ -17,6 +51,11 @@ class ServiceRequestSerializer(serializers.ModelSerializer):
 
     customer_email = serializers.EmailField(
         source="customer.email",
+        read_only=True
+    )
+
+    quotations = QuotationSerializer(
+        many=True,
         read_only=True
     )
 
@@ -37,6 +76,7 @@ class ServiceRequestSerializer(serializers.ModelSerializer):
             "preferred_date",
             "status",
             "provider_response",
+            "quotations",
             "created_at",
             "updated_at",
         ]
@@ -49,6 +89,7 @@ class ServiceRequestSerializer(serializers.ModelSerializer):
             "category_name",
             "status",
             "provider_response",
+            "quotations",
             "created_at",
             "updated_at",
         ]
