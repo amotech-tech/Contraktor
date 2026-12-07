@@ -1,0 +1,116 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'DM Sans', Arial, sans-serif;
+  color: #252b33;
+  background: #ffffff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --contraktor-navy: #18324b;
+  --contraktor-green: #287a58;
+  --contraktor-green-hover: #206447;
+  --contraktor-background: #f6f7f6;
+  --contraktor-text: #252b33;
+  --contraktor-muted: #737b83;
+  --contraktor-border: #e7e9e7;
+  --contraktor-brown: #a77b5b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: #ffffff;
+  color: var(--contraktor-text);
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: 'Manrope', Arial, sans-serif;
+  color: var(--contraktor-navy);
+}
+
+.btn-contraktor {
+  background: var(--contraktor-green);
+  border: 1px solid var(--contraktor-green);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 10px 20px;
+}
+
+.btn-contraktor:hover {
+  background: var(--contraktor-green-hover);
+  border-color: var(--contraktor-green-hover);
+  color: #ffffff;
+}
+
+.btn-outline-contraktor {
+  background: #ffffff;
+  border: 1px solid var(--contraktor-green);
+  color: var(--contraktor-green);
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 10px 20px;
+}
+
+.btn-outline-contraktor:hover {
+  background: var(--contraktor-green);
+  color: #ffffff;
+}
+
+.text-contraktor-navy {
+  color: var(--contraktor-navy);
+}
+
+.text-contraktor-green {
+  color: var(--contraktor-green);
+}
+
+.bg-contraktor-light {
+  background: var(--contraktor-background);
+}
+
+.section-padding {
+  padding-top: 72px;
+  padding-bottom: 72px;
+}
+
+@media (max-width: 767px) {
+  .section-padding {
+    padding-top: 45px;
+    padding-bottom: 45px;
+  }
+}
