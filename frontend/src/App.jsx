@@ -6,6 +6,7 @@ import AccessPage from './pages/AccessPage'
 import RegisterPage from './pages/RegisterPage'
 import VerifyEmail from './pages/VerifyEmail'
 import LoginPage from './pages/LoginPage'
+import ForgotPassword from './pages/ForgotPassword'
 import ServicesPage from './pages/customer/ServicesPage'
 
 import CustomerDashboard from './pages/customer/CustomerDashboard'
@@ -18,6 +19,7 @@ import MyRequests from './pages/customer/MyRequests'
 import ManageRequests from './pages/provider/ManageRequests'
 import ProviderProfile from './pages/provider/ProviderProfile'
 import CustomerProfile from './pages/customer/CustomerProfile'
+
 import './App.css'
 
 function App() {
@@ -30,6 +32,7 @@ function App() {
         <Route path="/:role/login" element={<LoginPage />} />
         <Route path="/admin/login" element={<AccessPage />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
 
         {/* Customer pages using the master layout */}
         <Route
@@ -43,10 +46,22 @@ function App() {
             path="/customer/dashboard"
             element={<CustomerDashboard />}
           />
-            <Route path="/customer/profile"  element={<CustomerProfile />}/>
-            <Route path="/customer/services" element={<ServicesPage />} />
-            <Route path="/customer/request" element={<CreateRequest />}/>
-            <Route path="/customer/requests" element={<MyRequests />} />
+          <Route
+            path="/customer/profile"
+            element={<CustomerProfile />}
+          />
+          <Route
+            path="/customer/services"
+            element={<ServicesPage />}
+          />
+          <Route
+            path="/customer/request"
+            element={<CreateRequest />}
+          />
+          <Route
+            path="/customer/requests"
+            element={<MyRequests />}
+          />
         </Route>
 
         {/* Provider pages using the master layout */}
@@ -61,8 +76,14 @@ function App() {
             path="/provider/dashboard"
             element={<ProviderDashboard />}
           />
-            <Route path="/provider/requests" element={<ManageRequests />} />
-            <Route path="/provider/profile" element={<ProviderProfile />} />
+          <Route
+            path="/provider/requests"
+            element={<ManageRequests />}
+          />
+          <Route
+            path="/provider/profile"
+            element={<ProviderProfile />}
+          />
         </Route>
 
         {/* Unknown pages */}

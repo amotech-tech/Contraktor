@@ -5,6 +5,8 @@ from .views import (
     ServiceRequestListCreateView,
     ServiceRequestDetailView,
     ProviderRequestActionView,
+    ProviderSubmitQuotationView,
+    CustomerQuotationDecisionView,
 )
 
 urlpatterns = [
@@ -22,5 +24,15 @@ urlpatterns = [
         "<int:pk>/action/",
         ProviderRequestActionView.as_view(),
         name="provider-request-action"
+    ),
+    path(
+        "<int:request_id>/quotations/",
+        ProviderSubmitQuotationView.as_view(),
+        name="provider-submit-quotation"
+    ),
+    path(
+        "quotations/<int:quotation_id>/decision/",
+        CustomerQuotationDecisionView.as_view(),
+        name="customer-quotation-decision"
     ),
 ]

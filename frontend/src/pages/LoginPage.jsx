@@ -1,10 +1,16 @@
 
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useLocation,
+} from 'react-router-dom'
 
 function LoginPage() {
   const { role } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
 
   const validRole = ['customer', 'provider'].includes(role)
   const accountType = role === 'provider' ? 'Provider' : 'Customer'
@@ -41,7 +47,8 @@ function LoginPage() {
 
       if (!response.ok) {
         throw new Error(
-          data.detail || 'Invalid email or password. Check your details and try again.'
+          data.detail ||
+          'Invalid email or password. Check your details and try again.'
         )
       }
 
@@ -90,15 +97,23 @@ function LoginPage() {
                 </p>
               </div>
 
+              {location.state?.message && (
+                <div className="alert alert-success" role="alert">
+                  {location.state.message}
+                </div>
+              )}
+
               {error && (
-                <div className="alert alert-danger">
+                <div className="alert alert-danger" role="alert">
                   {error}
                 </div>
               )}
 
               <form onSubmit={handleSubmit}>
                 <div className="mb-3">
-                  <label className="form-label">Email address</label>
+                  <label className="form-label">
+                    Email address
+                  </label>
 
                   <input
                     type="email"
@@ -111,7 +126,9 @@ function LoginPage() {
                 </div>
 
                 <div className="mb-3">
-                  <label className="form-label">Password</label>
+                  <label className="form-label">
+                    Password
+                  </label>
 
                   <input
                     type="password"
@@ -124,7 +141,10 @@ function LoginPage() {
                 </div>
 
                 <div className="text-end mb-3">
-                  <Link to="/forgot-password">
+                  <Link
+                    to={`/forgot-password?role=${role}`}
+                    className="text-decoration-none"
+                  >
                     Forgot password?
                   </Link>
                 </div>

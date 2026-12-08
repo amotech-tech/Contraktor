@@ -5,7 +5,6 @@ import { apiRequest } from '../../api'
 function ManageRequests() {
   const [requests, setRequests] = useState([])
   const [responses, setResponses] = useState({})
-  const [quotations, setQuotations] = useState({})
   const [quoteAmounts, setQuoteAmounts] = useState({})
   const [quoteDescriptions, setQuoteDescriptions] = useState({})
   const [loading, setLoading] = useState(true)
@@ -52,13 +51,13 @@ function ManageRequests() {
     }))
   }
 
-  function submitQuotation(event, request) {
+  async function submitQuotation(event, request) {
     event.preventDefault()
 
     const amount = Number(quoteAmounts[request.id])
     const description = (quoteDescriptions[request.id] || '').trim()
 
-    if (!amount || amount <= 0) {
+    if (!Number.isFinite(amount) || amount <= 0) {
       setError('Enter a valid quotation amount greater than zero.')
       return
     }
@@ -68,18 +67,37 @@ function ManageRequests() {
       return
     }
 
+    setProcessingId(request.id)
     setError('')
-    setSuccess('Quotation prepared successfully for demonstration.')
+    setSuccess('')
 
-    setQuotations((previous) => ({
-      ...previous,
-      [request.id]: {
-        amount,
-        description,
-        submittedAt: new Date().toISOString(),
-        status: 'AWAITING_CUSTOMER',
-      },
-    }))
+    try {
+      await apiRequest(`/requests/${request.id}/quotations/`, {
+        method: 'POST',
+        body: JSON.stringify({
+          amount: amount.toFixed(2),
+          description,
+        }),
+      })
+
+      setSuccess('Your quotation has been submitted to the customer.')
+
+      setQuoteAmounts((previous) => ({
+        ...previous,
+        [request.id]: '',
+      }))
+
+      setQuoteDescriptions((previous) => ({
+        ...previous,
+        [request.id]: '',
+      }))
+
+      await loadRequests()
+    } catch (err) {
+      setError(err.message || 'Unable to submit your quotation.')
+    } finally {
+      setProcessingId(null)
+    }
   }
 
   async function updateRequest(request, newStatus) {
@@ -126,6 +144,17 @@ function ManageRequests() {
     return classes[status] || 'bg-light text-dark'
   }
 
+  function quotationStatusClass(status) {
+    const classes = {
+      SUBMITTED: 'bg-warning-subtle text-warning-emphasis',
+      ACCEPTED: 'bg-success-subtle text-success',
+      REJECTED: 'bg-danger-subtle text-danger',
+      SUPERSEDED: 'bg-secondary-subtle text-secondary',
+    }
+
+    return classes[status] || 'bg-light text-dark'
+  }
+
   function formatStatus(status) {
     return (status || '')
       .replaceAll('_', ' ')
@@ -135,6 +164,7 @@ function ManageRequests() {
 
   function formatDate(date) {
     if (!date) return 'Not specified'
+
     return new Date(`${date}T00:00:00`).toLocaleDateString()
   }
 
@@ -146,18 +176,30 @@ function ManageRequests() {
     }).format(amount)
   }
 
-  function renderActions(request) {
+  function renderActions(request, acceptedQuotation) {
     const busy = processingId === request.id
 
     if (request.status === 'PENDING') {
       return (
-        <button
-          className="btn btn-outline-danger"
-          disabled={busy}
-          onClick={() => updateRequest(request, 'DECLINED')}
-        >
-          Decline Request
-        </button>
+        <div className="d-flex flex-wrap gap-2">
+          {acceptedQuotation && (
+            <button
+              className="btn btn-success"
+              disabled={busy}
+              onClick={() => updateRequest(request, 'ACCEPTED')}
+            >
+              Accept Job
+            </button>
+          )}
+
+          <button
+            className="btn btn-outline-danger"
+            disabled={busy}
+            onClick={() => updateRequest(request, 'DECLINED')}
+          >
+            Decline Request
+          </button>
+        </div>
       )
     }
 
@@ -233,17 +275,12 @@ function ManageRequests() {
 
       <div className="alert alert-info border-0">
         <strong>Quotation process:</strong> Review the customer's request and
-        submit your estimated price before work begins. The customer will
-        review and approve the quotation before the job can proceed.
-      </div>
-
-      <div className="alert alert-warning small">
-        Quotation submission is currently a frontend demonstration. It is not
-        yet saved to the backend or delivered to the customer.
+        submit your estimated price before work begins. The customer must
+        accept the quotation before you can accept the job.
       </div>
 
       {success && (
-        <div className="alert alert-success alert-dismissible">
+        <div className="alert alert-success alert-dismissible fade show">
           {success}
           <button
             type="button"
@@ -255,7 +292,7 @@ function ManageRequests() {
       )}
 
       {error && (
-        <div className="alert alert-danger alert-dismissible">
+        <div className="alert alert-danger alert-dismissible fade show">
           {error}
           <button
             type="button"
@@ -283,7 +320,21 @@ function ManageRequests() {
       ) : (
         <div className="row g-4">
           {requests.map((request) => {
-            const quotation = quotations[request.id]
+            const requestQuotations = request.quotations || []
+
+            const latestQuotation = requestQuotations[0] || null
+
+            const acceptedQuotation = requestQuotations.find(
+              (quotation) => quotation.status === 'ACCEPTED'
+            )
+
+            const canSubmitQuotation =
+              request.status === 'PENDING' &&
+              !acceptedQuotation &&
+              (
+                !latestQuotation ||
+                ['REJECTED', 'SUPERSEDED'].includes(latestQuotation.status)
+              )
 
             return (
               <div className="col-12" key={request.id}>
@@ -339,9 +390,10 @@ function ManageRequests() {
                       </div>
                     </div>
 
-                    {request.status === 'PENDING' && !quotation && (
+                    {canSubmitQuotation && (
                       <div className="border rounded-3 p-3 p-md-4 mb-4">
                         <h5 className="fw-bold mb-1">Submit your quotation</h5>
+
                         <p className="text-muted small mb-3">
                           Enter the total amount you propose for completing
                           this service.
@@ -363,7 +415,7 @@ function ManageRequests() {
                             <input
                               id={`quote-amount-${request.id}`}
                               type="number"
-                              min="1"
+                              min="0.01"
                               step="0.01"
                               className="form-control"
                               placeholder="e.g. 3500"
@@ -405,35 +457,55 @@ function ManageRequests() {
                           <button
                             type="submit"
                             className="btn btn-success"
+                            disabled={processingId === request.id}
                           >
-                            Submit Quotation
+                            {processingId === request.id
+                              ? 'Submitting...'
+                              : 'Submit Quotation'}
                           </button>
                         </form>
                       </div>
                     )}
 
-                    {quotation && (
+                    {latestQuotation && (
                       <div className="border border-success rounded-3 p-3 p-md-4 mb-4">
                         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                          <h5 className="fw-bold mb-0">Your quotation</h5>
-                          <span className="badge bg-warning-subtle text-warning-emphasis">
-                            Awaiting customer review
+                          <h5 className="fw-bold mb-0">
+                            {latestQuotation.status === 'ACCEPTED'
+                              ? 'Accepted quotation'
+                              : 'Your quotation'}
+                          </h5>
+
+                          <span
+                            className={`badge ${quotationStatusClass(latestQuotation.status)}`}
+                          >
+                            {formatStatus(latestQuotation.status)}
                           </span>
                         </div>
 
                         <h3 className="fw-bold text-success mb-2">
-                          {formatAmount(quotation.amount)}
+                          {formatAmount(latestQuotation.amount)}
                         </h3>
 
                         <p className="text-muted mb-2">
-                          {quotation.description}
+                          {latestQuotation.description}
                         </p>
 
                         <small className="text-muted">
-                          Prepared: {new Date(
-                            quotation.submittedAt
+                          Submitted:{' '}
+                          {new Date(
+                            latestQuotation.submitted_at
                           ).toLocaleString()}
                         </small>
+
+                        {latestQuotation.responded_at && (
+                          <div className="small text-muted mt-1">
+                            Customer response:{' '}
+                            {new Date(
+                              latestQuotation.responded_at
+                            ).toLocaleString()}
+                          </div>
+                        )}
                       </div>
                     )}
 
@@ -472,13 +544,13 @@ function ManageRequests() {
                         {new Date(request.created_at).toLocaleString()}
                       </span>
 
-                      {renderActions(request)}
+                      {renderActions(request, acceptedQuotation)}
                     </div>
 
                     {processingId === request.id && (
                       <div className="text-success small mt-3">
                         <span className="spinner-border spinner-border-sm me-2" />
-                        Updating request...
+                        Processing your request...
                       </div>
                     )}
                   </div>

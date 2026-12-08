@@ -36,6 +36,13 @@ class QuotationSerializer(serializers.ModelSerializer):
             "responded_at",
         ]
 
+    def validate_amount(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "The quotation amount must be greater than zero."
+            )
+        return value
+
 
 class ServiceRequestSerializer(serializers.ModelSerializer):
 
