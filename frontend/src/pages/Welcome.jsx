@@ -31,8 +31,16 @@ function Welcome() {
 
       <nav className="navbar navbar-expand-lg welcome-navbar">
         <div className="container">
-          <Link className="brand-name" to="/">
-            Contraktor
+          <Link
+            to="/"
+            className="d-inline-flex align-items-center"
+            aria-label="Contraktor home"
+          >
+            <img
+  src="/contraktor-logo.png"
+  alt="Contraktor"
+  style={{ width: '190px', height: 'auto' }}
+/>
           </Link>
 
           <div className="d-flex align-items-center gap-3">
@@ -131,7 +139,7 @@ function Welcome() {
               {services.map((service) => (
                 <div className="col-md-4" key={service.name}>
                   <Link
-                    to={`/customer/login`}
+                    to="/customer/login"
                     className="welcome-service-card"
                   >
                     <img src={service.image} alt={service.name} />
@@ -231,7 +239,10 @@ function Welcome() {
                     Create a professional profile, showcase your services
                     and connect with potential customers.
                   </p>
-                  <Link to="/provider/register" className="btn btn-outline-contraktor">
+                  <Link
+                    to="/provider/register"
+                    className="btn btn-outline-contraktor"
+                  >
                     Register as a Provider
                   </Link>
                 </div>
@@ -248,7 +259,16 @@ function Welcome() {
           <div className="row align-items-center g-3">
 
             <div className="col-md-6">
-              <div className="footer-brand">Contraktor</div>
+              <img
+                src="/contraktor-logo.png"
+                alt="Contraktor"
+                style={{
+                  width: '125px',
+                  height: '85px',
+                  objectFit: 'contain',
+                  marginBottom: '8px',
+                }}
+              />
               <p className="mb-0">
                 Connecting customers with local service professionals.
               </p>

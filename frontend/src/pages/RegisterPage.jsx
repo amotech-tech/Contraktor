@@ -77,16 +77,24 @@ function RegisterPage() {
         <div className="col-md-6 col-lg-5">
           <div className="card shadow-sm border-0">
             <div className="card-body p-4 p-md-5">
+
               <div className="text-center mb-4">
-                <Link
-                  to="/"
-                  className="text-decoration-none fw-bold fs-3"
-                  style={{ color: '#12304a' }}
-                >
-                  Contraktor
+                <Link to="/" className="d-inline-block">
+                  <img
+                    src="/contraktor-logo.png"
+                    alt="Contraktor"
+                    style={{
+                      width: '190px',
+                      maxWidth: '100%',
+                      height: 'auto',
+                      objectFit: 'contain',
+                    }}
+                  />
                 </Link>
 
-                <h2 className="mt-3">Create {accountType} Account</h2>
+                <h2 className="mt-3">
+                  Create {accountType} Account
+                </h2>
 
                 <p className="text-muted">
                   Register using your email address and password.
@@ -101,7 +109,10 @@ function RegisterPage() {
 
               <form onSubmit={handleSubmit}>
                 <div className="mb-3">
-                  <label className="form-label">Email address</label>
+                  <label className="form-label">
+                    Email address
+                  </label>
+
                   <input
                     type="email"
                     name="email"
@@ -114,7 +125,10 @@ function RegisterPage() {
                 </div>
 
                 <div className="mb-3">
-                  <label className="form-label">Password</label>
+                  <label className="form-label">
+                    Password
+                  </label>
+
                   <input
                     type="password"
                     name="password"
@@ -128,7 +142,10 @@ function RegisterPage() {
                 </div>
 
                 <div className="mb-4">
-                  <label className="form-label">Confirm password</label>
+                  <label className="form-label">
+                    Confirm password
+                  </label>
+
                   <input
                     type="password"
                     name="confirmPassword"
@@ -151,8 +168,11 @@ function RegisterPage() {
 
               <p className="text-center mt-4 mb-0">
                 Already have an account?{' '}
-                <Link to={`/${role}/login`}>Login</Link>
+                <Link to={`/${role}/login`}>
+                  Login
+                </Link>
               </p>
+
             </div>
           </div>
         </div>

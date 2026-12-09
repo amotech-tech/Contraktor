@@ -82,15 +82,22 @@ function LoginPage() {
             <div className="card-body p-4 p-md-5">
 
               <div className="text-center mb-4">
-                <Link
-                  to="/"
-                  className="text-decoration-none fw-bold fs-3"
-                  style={{ color: '#12304a' }}
-                >
-                  Contraktor
+                <Link to="/" className="d-inline-block">
+                  <img
+                    src="/contraktor-logo.png"
+                    alt="Contraktor"
+                    style={{
+                      width: '190px',
+                      maxWidth: '100%',
+                      height: 'auto',
+                      objectFit: 'contain',
+                    }}
+                  />
                 </Link>
 
-                <h2 className="mt-3">{accountType} Login</h2>
+                <h2 className="mt-3">
+                  {accountType} Login
+                </h2>
 
                 <p className="text-muted">
                   Sign in to your Contraktor account.

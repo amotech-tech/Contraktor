@@ -68,8 +68,16 @@ function MainLayout() {
       <nav className="navbar navbar-expand-lg main-navbar">
         <div className="container">
 
-          <Link className="navbar-brand fw-bold" to={dashboardPath}>
-            Contraktor
+          <Link
+            className="navbar-brand d-inline-flex align-items-center"
+            to={dashboardPath}
+            aria-label="Contraktor dashboard"
+          >
+           <img
+  src="/contraktor-logo.png"
+  alt="Contraktor"
+  style={{ width: '190px', height: 'auto' }}
+/>
           </Link>
 
           <button
@@ -124,8 +132,6 @@ function MainLayout() {
                       Customer Requests
                     </NavLink>
                   </li>
-
-
                 </>
               )}
 
