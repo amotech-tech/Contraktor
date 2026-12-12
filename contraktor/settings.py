@@ -28,10 +28,11 @@ SECRET_KEY = os.environ["SECRET_KEY"]
 
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
-ALLOWED_HOSTS = os.getenv(
-    "ALLOWED_HOSTS",
-    "127.0.0.1,localhost"
-).split(",")
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    "impending-gnarly-sulphuric.ngrok-free.dev",
+]
 
 
 # Application definition
@@ -49,6 +50,7 @@ INSTALLED_APPS = [
     'providers',
     'service_requests',
     'services',
+    'payments',
 ]
 AUTH_USER_MODEL = 'accounts.User'
 REST_FRAMEWORK = {

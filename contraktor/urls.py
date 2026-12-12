@@ -25,6 +25,7 @@ urlpatterns = [
     path("api/services/", include("services.urls")),
     path("api/providers/", include("providers.urls")),
     path("api/requests/", include("service_requests.urls")),
+    path("api/payments/", include("payments.urls")),
 ]
 if settings.DEBUG:
     urlpatterns += static(

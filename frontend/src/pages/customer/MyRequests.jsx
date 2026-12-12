@@ -12,6 +12,9 @@ function MyRequests() {
   const [success, setSuccess] = useState(location.state?.success || '')
   const [processingId, setProcessingId] = useState(null)
 
+  const [phoneNumbers, setPhoneNumbers] = useState({})
+  const [payments, setPayments] = useState({})
+
   const loadRequests = useCallback(async () => {
     setLoading(true)
     setError('')
@@ -29,6 +32,40 @@ function MyRequests() {
   useEffect(() => {
     loadRequests()
   }, [loadRequests])
+
+  // Automatically check pending payment statuses.
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      const pendingPayments = Object.entries(payments).filter(
+        ([, payment]) =>
+          payment.payment_id &&
+          payment.status === 'PROCESSING'
+      )
+
+      for (const [requestId, payment] of pendingPayments) {
+        try {
+          const result = await apiRequest(
+            `/payments/${payment.payment_id}/status/`
+          )
+
+          setPayments((previous) => ({
+            ...previous,
+            [requestId]: result,
+          }))
+
+          if (result.status === 'PAID') {
+            setSuccess(
+              `Payment successful! M-Pesa receipt: ${result.receipt_number || 'Confirmed'}`
+            )
+          }
+        } catch (err) {
+          console.error('Payment status check failed:', err.message)
+        }
+      }
+    }, 5000)
+
+    return () => clearInterval(interval)
+  }, [payments])
 
   async function respondToQuotation(quotationId, decision) {
     setProcessingId(quotationId)
@@ -60,6 +97,73 @@ function MyRequests() {
     }
   }
 
+  async function initiatePayment(requestId) {
+    const phone = phoneNumbers[requestId]
+
+    if (!phone || !phone.trim()) {
+      setError('Please enter your M-Pesa phone number.')
+      return
+    }
+
+    setError('')
+    setSuccess('')
+
+    setPayments((previous) => ({
+      ...previous,
+      [requestId]: {
+        status: 'STARTING',
+        message: 'Sending payment request...',
+      },
+    }))
+
+    try {
+      const result = await apiRequest(
+        `/payments/service/${requestId}/initiate/`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            phone_number: phone.trim(),
+          }),
+        }
+      )
+
+      setPayments((previous) => ({
+        ...previous,
+        [requestId]: {
+          ...result,
+          payment_id: result.payment_id,
+          status: result.status,
+        },
+      }))
+
+      setSuccess(
+        'STK Push sent. Check your phone and enter your M-Pesa PIN.'
+      )
+    } catch (err) {
+      // A previous payment may already be processing.
+      if (err.data?.payment_id) {
+        setPayments((previous) => ({
+          ...previous,
+          [requestId]: {
+            payment_id: err.data.payment_id,
+            status: err.data.status || 'PROCESSING',
+            message: err.message,
+          },
+        }))
+      } else {
+        setPayments((previous) => ({
+          ...previous,
+          [requestId]: {
+            status: 'FAILED',
+            message: err.message || 'Unable to initiate payment.',
+          },
+        }))
+
+        setError(err.message || 'Unable to initiate M-Pesa payment.')
+      }
+    }
+  }
+
   function statusClass(status) {
     const classes = {
       PENDING: 'bg-warning-subtle text-warning-emphasis',
@@ -79,6 +183,17 @@ function MyRequests() {
       ACCEPTED: 'bg-success-subtle text-success',
       REJECTED: 'bg-danger-subtle text-danger',
       SUPERSEDED: 'bg-secondary-subtle text-secondary',
+    }
+
+    return classes[status] || 'bg-light text-dark'
+  }
+
+  function paymentStatusClass(status) {
+    const classes = {
+      STARTING: 'bg-info-subtle text-info-emphasis',
+      PROCESSING: 'bg-warning-subtle text-warning-emphasis',
+      PAID: 'bg-success-subtle text-success',
+      FAILED: 'bg-danger-subtle text-danger',
     }
 
     return classes[status] || 'bg-light text-dark'
@@ -181,6 +296,12 @@ function MyRequests() {
         <div className="row g-4">
           {requests.map((request) => {
             const quotations = request.quotations || []
+
+            const acceptedQuotation = quotations.find(
+              (quotation) => quotation.status === 'ACCEPTED'
+            )
+
+            const payment = payments[request.id]
 
             return (
               <div className="col-12" key={request.id}>
@@ -334,11 +455,106 @@ function MyRequests() {
                       </div>
                     )}
 
-                    {request.status === 'COMPLETED' && (
-                      <div className="alert alert-info mt-4 mb-0">
-                        The provider has marked this job as completed.
-                        Payment for the accepted quotation will be handled
-                        through the payment process.
+                    {/* M-Pesa payment section */}
+                    {request.status === 'COMPLETED' && acceptedQuotation && (
+                      <div className="border rounded-3 p-3 p-md-4 mt-4">
+                        <h5 className="fw-bold mb-2">
+                          M-Pesa Service Payment
+                        </h5>
+
+                        <p className="text-muted small">
+                          Pay the agreed quotation amount using M-Pesa STK Push.
+                        </p>
+
+                        <h3 className="fw-bold text-success mb-3">
+                          {formatAmount(acceptedQuotation.amount)}
+                        </h3>
+
+                        {payment?.status === 'PAID' ? (
+                          <div className="alert alert-success mb-0">
+                            <strong>Payment confirmed.</strong>
+                            <p className="mb-1">
+                              Your service payment was successful.
+                            </p>
+                            <span className="small">
+                              M-Pesa Receipt: {payment.receipt_number || 'Confirmed'}
+                            </span>
+                          </div>
+                        ) : (
+                          <>
+                            {payment && (
+                              <div className="mb-3">
+                                <span
+                                  className={`badge ${paymentStatusClass(payment.status)}`}
+                                >
+                                  {formatStatus(payment.status)}
+                                </span>
+
+                                {payment.message && (
+                                  <p className="small text-muted mt-2 mb-0">
+                                    {payment.message}
+                                  </p>
+                                )}
+                              </div>
+                            )}
+
+                            {payment?.status !== 'PROCESSING' &&
+                              payment?.status !== 'STARTING' && (
+                                <>
+                                  <label
+                                    className="form-label fw-semibold"
+                                    htmlFor={`phone-${request.id}`}
+                                  >
+                                    M-Pesa Phone Number
+                                  </label>
+
+                                  <input
+                                    id={`phone-${request.id}`}
+                                    type="tel"
+                                    className="form-control mb-3"
+                                    placeholder="0712345678"
+                                    value={
+                                      phoneNumbers[request.id] ??
+                                      request.contact_phone ??
+                                      ''
+                                    }
+                                    onChange={(event) =>
+                                      setPhoneNumbers((previous) => ({
+                                        ...previous,
+                                        [request.id]: event.target.value,
+                                      }))
+                                    }
+                                  />
+
+                                  <button
+                                    type="button"
+                                    className="btn btn-success"
+                                    onClick={() =>
+                                      initiatePayment(request.id)
+                                    }
+                                  >
+                                    Pay Now with M-Pesa
+                                  </button>
+                                </>
+                              )}
+
+                            {(payment?.status === 'PROCESSING' ||
+                              payment?.status === 'STARTING') && (
+                              <p className="text-muted small mb-0">
+                                {payment.status === 'PROCESSING'
+                                  ? 'Waiting for M-Pesa confirmation. Check your phone and complete the payment.'
+                                  : 'Sending your STK Push request...'}
+                              </p>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    )}
+
+                    {request.status === 'COMPLETED' && !acceptedQuotation && (
+                      <div className="alert alert-warning mt-4 mb-0">
+                        No accepted quotation was found for this request.
+                        Please contact support.
                       </div>
                     )}
 
